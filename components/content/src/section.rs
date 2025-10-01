@@ -165,19 +165,21 @@ impl Section {
             .tera_context
             .insert("section", &SerializingSection::new(self, SectionSerMode::ForMarkdown));
 
-        let res = render_content(&self.raw_content, &context)
-            .with_context(|| format!("Failed to render content of {}", self.file.path.display()))?;
-        self.content = res.body;
-        self.toc = res.toc;
+        let renders = render_content(&self.raw_content, &context);
 
-        self.external_links = res.external_links;
-        if let Some(ref redirect_to) = self.meta.redirect_to {
-            if is_external_link(redirect_to) {
-                self.external_links.push(redirect_to.to_owned());
+        for render in renders { 
+            self.content.push_str(&render.body);
+            self.toc = [&self.toc[..], &render.toc[..]].concat();
+            self.external_links = [&self.external_links[..], &render.external_links[..]].concat(); 
+        
+            if let Some(ref redirect_to) = self.meta.redirect_to {
+                if is_external_link(redirect_to) {
+                    self.external_links.push(redirect_to.to_owned());
+                }
             }
-        }
 
-        self.internal_links = res.internal_links;
+            self.internal_links = render.internal_links;
+        }
 
         Ok(())
     }

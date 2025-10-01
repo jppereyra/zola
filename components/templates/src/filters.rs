@@ -43,11 +43,10 @@ impl TeraFilter for MarkdownFilter {
             Some(val) => try_get_value!("markdown", "inline", bool, val),
             None => false,
         };
-        let mut html = match render_content(&s, &context) {
-            Ok(res) => res.body,
-            Err(e) => return Err(format!("Failed to render markdown filter: {:?}", e).into()),
-        };
-
+        let mut html = render_content(&s, &context).iter().fold(String::new(), | mut acc, x| {
+            acc.push_str(&x.body);
+            acc
+        });
         if inline {
             html = html
                 .trim_start_matches("<p>")

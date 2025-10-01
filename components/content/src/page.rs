@@ -225,15 +225,15 @@ impl Page {
         context.set_current_page_path(&self.file.relative);
         context.tera_context.insert("page", &SerializingPage::new(self, None, false));
 
-        let res = render_content(&self.raw_content, &context)
-            .with_context(|| format!("Failed to render content of {}", self.file.path.display()))?;
+        let renders = render_content(&self.raw_content, &context);
 
-        self.summary = res.summary;
-        self.content = res.body;
-        self.toc = res.toc;
-        self.external_links = res.external_links;
-        self.internal_links = res.internal_links;
-
+        for render in renders { 
+            self.summary = render.summary;
+            self.content = render.body;
+            self.toc = render.toc;
+            self.external_links = render.external_links;
+            self.internal_links = render.internal_links;   
+        }
         Ok(())
     }
 
